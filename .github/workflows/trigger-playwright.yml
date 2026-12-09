@@ -5,15 +5,50 @@ on:
     branches:
       - main
 
+permissions:
+  actions: read
+
 jobs:
   trigger:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Wait for Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Waiting for Pages deployment to complete..."
+
+          for attempt in $(seq 1 60); do
+
+            state=$(gh api \
+              "repos/${{ github.repository }}/actions/runs?head_sha=${{ github.sha }}&per_page=100" \
+              --jq '[.workflow_runs[] | select(.name=="pages build and deployment")][0] | if . == null then "waiting" else "\(.status):\(.conclusion // "")" end')
+
+            echo "Current deployment status: $state"
+
+            if [ "$state" = "completed:success" ]; then
+              echo "Deployment completed successfully."
+              break
+            fi
+
+            if [[ "$state" == completed:* ]]; then
+              echo "Deployment failed."
+              exit 1
+            fi
+
+            sleep 10
+          done
+
       - name: Trigger Github_Action_2
         run: |
-          curl -X POST \
-          -H "Accept: application/vnd.github+json" \
-          -H "Authorization: Bearer ${{ secrets.TOKEN1 }}" \
-          https://api.github.com/repos/vishnujadhav192/Github_Action_2/dispatches \
-          -d '{"event_type":"site_code_pushed"}'
+          echo "Triggering Github_Action_2..."
+
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${{ secrets.TOKEN1 }}" \
+            https://api.github.com/repos/vishnujadhav192/Github_Action_2/dispatches \
+            --data '{"event_type":"site_code_pushed"}'
+
+          echo "Github_Action_2 triggered successfully."
