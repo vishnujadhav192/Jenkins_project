@@ -16,4 +16,4 @@ jobs:
           -H "Accept: application/vnd.github+json" \
           -H "Authorization: Bearer ${{ secrets.TOKEN1 }}" \
           https://api.github.com/repos/vishnujadhav192/Github_Action_2/dispatches \
-          -d '{"event_type":"run-playwright"}'
+          -d '{"event_type":"site_code_pushed"}'
