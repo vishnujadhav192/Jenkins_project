@@ -1,0 +1,19 @@
+name: Trigger Github_Action_2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Github_Action_2
+        run: |
+          curl -X POST \
+          -H "Accept: application/vnd.github+json" \
+          -H "Authorization: Bearer ${{ secrets.TOKEN1 }}" \
+          https://api.github.com/repos/vishnujadhav192/Github_Action_2/dispatches \
+          -d '{"event_type":"run-playwright"}'
